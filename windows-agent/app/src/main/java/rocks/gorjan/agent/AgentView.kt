@@ -64,6 +64,14 @@ class AgentView @JvmOverloads constructor(
     
     // Callback for long-press context menu
     var onAgentLongPress: ((Agent, Float, Float) -> Unit)? = null
+
+    /**
+     * When set, a drag moves the window that hosts the agent instead of the view itself.
+     * Receives the new top-left corner of that window on screen. The overlay uses this.
+     */
+    var onWindowDragged: ((Int, Int) -> Unit)? = null
+    private var windowStartX = 0f
+    private var windowStartY = 0f
     
     // TTS service for voice synthesis
     private val ttsService = TTSService(context)
@@ -300,6 +308,9 @@ class AgentView @JvmOverloads constructor(
                 initialY = y
                 initialTouchX = event.rawX
                 initialTouchY = event.rawY
+                // The top-left corner of the window on screen, from where this touch landed.
+                windowStartX = event.rawX - event.x
+                windowStartY = event.rawY - event.y
                 
                 // Start long-press detection
                 longPressRunnable = Runnable {
@@ -326,8 +337,13 @@ class AgentView @JvmOverloads constructor(
                 }
                 
                 if (isDragging) {
-                    x = initialX + deltaX
-                    y = initialY + deltaY
+                    val onWindow = onWindowDragged
+                    if (onWindow != null) {
+                        onWindow((windowStartX + deltaX).toInt(), (windowStartY + deltaY).toInt())
+                    } else {
+                        x = initialX + deltaX
+                        y = initialY + deltaY
+                    }
                 }
                 return true
             }

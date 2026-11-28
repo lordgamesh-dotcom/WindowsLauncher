@@ -16,4 +16,9 @@
     <string name="ask_hint">Ask something</string>
     <string name="send">Send</string>
     <string name="thinking">Thinking…</string>
+    <string name="accessibility_description">The agent reads the position of your icons on screen, so it can play next to them. It does not send what it reads anywhere.</string>
+    <string name="section_icons">Icons</string>
+    <string name="icons_on">The agent can see your icons and play next to them.</string>
+    <string name="icons_off">Turn on the accessibility service to let the agent play next to your icons.</string>
+    <string name="open_accessibility">Open accessibility settings</string>
 </resources>

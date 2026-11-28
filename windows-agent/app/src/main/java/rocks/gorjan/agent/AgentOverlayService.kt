@@ -1,6 +1,10 @@
 package rocks.gorjan.agent
 
 import android.app.Notification
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -14,6 +18,9 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
+import kotlin.math.cos
+import kotlin.math.sqrt
+import kotlin.math.sin
 
 /**
  * Keeps the desktop agent floating over every other app, on top of the phone's normal screen.
@@ -29,6 +36,28 @@ class AgentOverlayService : Service() {
     private var agentView: AgentView? = null
     private var chat: AgentChatPanel? = null
     private var chatParams: WindowManager.LayoutParams? = null
+    private var windowParams: WindowManager.LayoutParams? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var playingIcon: Rect? = null
+    private var playAngle = 0.0
+    private var playStartedAt = 0L
+
+    /** Every so often, look for an icon close to the agent and go and play beside it. */
+    private val scanRunnable = object : Runnable {
+        override fun run() {
+            scanForIcon()
+            handler.postDelayed(this, SCAN_EVERY_MS)
+        }
+    }
+
+    /** Circles the icon it is playing with. One step per frame. */
+    private val playRunnable = object : Runnable {
+        override fun run() {
+            stepPlay()
+            if (playingIcon != null) handler.postDelayed(this, FRAME_MS)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -41,11 +70,14 @@ class AgentOverlayService : Service() {
             return
         }
         showAgent()
+        handler.post(scanRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        playingIcon = null
         agentView?.savePosition()
         agentView?.destroy()
         chat?.let { windowManager?.removeView(it) }
@@ -62,21 +94,24 @@ class AgentOverlayService : Service() {
 
         val view = AgentView(this).apply {
             setCurrentAgent(AgentSelection.current(this@AgentOverlayService))
-            // The agent's own default placement assumes a full-screen parent. Here the
-            // window is only as big as the agent, so start it in the window's corner and
-            // let a saved position (set by the user dragging it) take over.
+            // The agent sits in the window's corner; the window itself is what moves on screen.
             x = 0f
             y = 0f
-            restorePosition()
             onAgentTapped = { _, _, _, _, _ -> toggleChat() }
             onAgentLongPress = { _, _, _ ->
                 Toast.makeText(this@AgentOverlayService, R.string.agent_hint, Toast.LENGTH_SHORT).show()
+            }
+            onWindowDragged = { left, top ->
+                // Dragging takes the agent off the icon; it stops playing until it finds another.
+                stopPlay()
+                moveWindow(left, top)
             }
         }
         agentView = view
 
         val holder = FrameLayout(this).apply { addView(view) }
         root = holder
+        val prefs = getSharedPreferences(AgentPrefs.NAME, Context.MODE_PRIVATE)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -84,8 +119,77 @@ class AgentOverlayService : Service() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = prefs.getInt(KEY_WINDOW_X, 40)
+            y = prefs.getInt(KEY_WINDOW_Y, 120)
+        }
+        windowParams = params
         wm.addView(holder, params)
+    }
+
+    private fun distance(ax: Float, ay: Float, bx: Float, by: Float): Float {
+        val dx = ax - bx
+        val dy = ay - by
+        return sqrt(dx * dx + dy * dy)
+    }
+
+    private fun scanForIcon() {
+        if (playingIcon != null) return
+        val params = windowParams ?: return
+        val view = agentView ?: return
+        val cx = params.x + view.width / 2f
+        val cy = params.y + view.height / 2f
+        val nearest = AgentAccessibilityService.icons
+            .minByOrNull { distance(it.exactCenterX(), it.exactCenterY(), cx, cy) } ?: return
+        if (distance(nearest.exactCenterX(), nearest.exactCenterY(), cx, cy) <= NEAR_ICON_PX) {
+            startPlay(nearest)
+        }
+    }
+
+    private fun startPlay(icon: Rect) {
+        playingIcon = icon
+        playAngle = 0.0
+        playStartedAt = SystemClock.uptimeMillis()
+        handler.post(playRunnable)
+    }
+
+    private fun stopPlay() {
+        if (playingIcon == null) return
+        playingIcon = null
+        handler.removeCallbacks(playRunnable)
+        windowParams?.let { moveWindow(it.x, it.y, save = true) }
+    }
+
+    private fun stepPlay() {
+        val icon = playingIcon ?: return
+        val view = agentView ?: return
+        if (SystemClock.uptimeMillis() - playStartedAt > PLAY_FOR_MS) {
+            stopPlay()
+            return
+        }
+        playAngle += ORBIT_STEP
+        val radius = maxOf(icon.width(), icon.height()) / 2.0 + ORBIT_GAP_PX
+        val cx = icon.exactCenterX() + cos(playAngle) * radius
+        val cy = icon.exactCenterY() + sin(playAngle) * radius
+        moveWindow((cx - view.width / 2).toInt(), (cy - view.height / 2).toInt(), save = false)
+    }
+
+    /** Moves the window that holds the agent, and the chat beside it if it is open. */
+    private fun moveWindow(left: Int, top: Int, save: Boolean = true) {
+        val params = windowParams ?: return
+        params.x = left
+        params.y = top
+        root?.let { windowManager?.updateViewLayout(it, params) }
+        chatParams?.let { chatParams ->
+            chatParams.x = left + (agentView?.width ?: 0)
+            chatParams.y = top
+            chat?.let { windowManager?.updateViewLayout(it, chatParams) }
+        }
+        if (save) {
+            getSharedPreferences(AgentPrefs.NAME, Context.MODE_PRIVATE).edit()
+                .putInt(KEY_WINDOW_X, left).putInt(KEY_WINDOW_Y, top).apply()
+        }
     }
 
     /**
@@ -165,5 +269,13 @@ class AgentOverlayService : Service() {
     companion object {
         private const val CHANNEL_ID = "windows_agent"
         private const val NOTIFICATION_ID = 1
+        private const val KEY_WINDOW_X = "window_x"
+        private const val KEY_WINDOW_Y = "window_y"
+        private const val SCAN_EVERY_MS = 400L
+        private const val FRAME_MS = 33L
+        private const val NEAR_ICON_PX = 200f
+        private const val PLAY_FOR_MS = 45_000L
+        private const val ORBIT_STEP = 0.09
+        private const val ORBIT_GAP_PX = 36.0
     }
 }

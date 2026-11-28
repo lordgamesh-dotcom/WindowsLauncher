@@ -61,6 +61,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        title(getString(R.string.section_icons))
+        text(getString(if (accessibilityOn()) R.string.icons_on else R.string.icons_off))
+        button(getString(R.string.open_accessibility)) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+
         title(getString(R.string.section_character))
         val agents = Agent.ALL_AGENTS
         val picker = Spinner(this)
@@ -105,6 +111,12 @@ class MainActivity : AppCompatActivity() {
             setOnCheckedChangeListener { _, checked -> AgentAiSettings.setAiModeChecked(this@MainActivity, checked) }
         }
         content.addView(aiMode)
+    }
+
+    private fun accessibilityOn(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?: return false
+        return enabled.split(':').any { it.endsWith("/" + AgentAccessibilityService::class.java.name) || it.endsWith(packageName + "/.AgentAccessibilityService") }
     }
 
     private fun title(value: String) = TextView(this).apply {
