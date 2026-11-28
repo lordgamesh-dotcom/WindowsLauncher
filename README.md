@@ -1,9 +1,6 @@
 # Windows Launcher for Android
-Donate to keep this project alive and going: [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/jovanovski)
 
 This is a Windows inspired launcher for Android 11+, which tries to faithfully recreate the retro Windows on modern phones. Feel free to grab a pre-comliped APK from the Releases tab or download and build the project yourself.
-
-Looking for the Windows Phone 8 launcher? It's [moved to it's own repo](https://github.com/jovanovski/windowsphonelauncher/) as a separate project.
 
 ![Windows Launcher Preview](https://i.imgur.com/TBZMjFl.gif)
 
@@ -34,7 +31,7 @@ Looking for the Windows Phone 8 launcher? It's [moved to it's own repo](https://
 -   Windows Update (checks for a new APK version and lets you download it)
 
 ## Keyboard
-Want a Windows keyboard to go along? Grab another one of my projects with a keyboard to fit all your themes: [https://github.com/jovanovski/WinBoard](https://github.com/jovanovski/WinBoard)
+Want a Windows keyboard to go along? Grab another one of my projects with a keyboard to fit all your themes: [https://github.com/jovanovski/WinBoard]
 ![https://github.com/jovanovski/WinBoard](https://github.com/jovanovski/winboard/raw/main/docs/theme-windows-98.png)
 
 ## More Screenshots
@@ -46,7 +43,7 @@ Want a Windows keyboard to go along? Grab another one of my projects with a keyb
 | ![Windows XP Start menu](docs/screenshots/xp-start-menu.png) | ![Windows 98 desktop](docs/screenshots/win98-desktop.png) | ![Theme picker](docs/screenshots/theme-picker.png) |
 
 ## WinBoard keyboard (included)
-The Windows Phone 8.1 keyboard that goes with this launcher is in [`winboard/`](winboard/) (GPL-3.0, from [jovanovski/WinBoard](https://github.com/jovanovski/WinBoard)). The release APK is attached to [winboard-v1.0.2](https://github.com/lordgamesh-dotcom/WindowsLauncher/releases/tag/winboard-v1.0.2). After installing, turn it on in the keyboard settings and choose it as the input method.
+The Windows Phone 8.1 keyboard that goes with this launcher is in [`winboard/`](winboard/)
 
 ## Special Permissions
 In order for the launcher to do some of it's things like turn off your screen on shutdown, or access notifications for the notification dots, it need special permissions which Android restricts by default, especially for side-loaded apps. In order to enable them, follow these steps:
@@ -61,11 +58,4 @@ Then go to Settings → Accessibility / Notification access and you should be ab
 2. Tap the ⋮ three-dot menu (top right)
 3. Tap “Allow restricted settings”, Unlock with PIN if asked
 4. Now go to Accessibility or Notification access and enable your service.
-
-
-## Notes
-1) Claude Code was used to create most of this as a fun side-project of mine. Do **NOT** expect super clean code or great organization, it was never the goal. Feel free to refactor things that need refactoring, and submit a PR if something is bothering you.
-2) I claim **NO** copyright over any of the assets used in this project. Most of them belong to Microsoft, and there is no goal to do anything illegal with them. This is just a nostalgia project for all us old Windows fans.
-
-
 3) **Phone and messaging apps:** this launcher does not handle calls or SMS. It has no incoming-call screen, no in-call service and no SMS receiver. Do **not** set it as the phone app or the messaging app in Android's default apps settings. If it holds either role, the launcher shows a full-screen warning until the role is handed back to another app (see `enforceDefaultAppRoles` in `MainActivity.kt`). Keep the device's own phone and messaging apps as the defaults.
