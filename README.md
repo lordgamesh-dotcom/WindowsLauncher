@@ -40,6 +40,11 @@ Want a Windows keyboard to go along? Grab another one of my projects with a keyb
 ## More Screenshots
 ![Start Menus](https://i.imgur.com/5ShmfUq.jpeg)
 
+### Running on a Samsung tablet (this fork)
+| Windows XP Start menu | Windows 98 (Windows Classic) desktop | Theme picker |
+|---|---|---|
+| ![Windows XP Start menu](docs/screenshots/xp-start-menu.png) | ![Windows 98 desktop](docs/screenshots/win98-desktop.png) | ![Theme picker](docs/screenshots/theme-picker.png) |
+
 ## Special Permissions
 In order for the launcher to do some of it's things like turn off your screen on shutdown, or access notifications for the notification dots, it need special permissions which Android restricts by default, especially for side-loaded apps. In order to enable them, follow these steps:
 
