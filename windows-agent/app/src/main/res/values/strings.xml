@@ -21,4 +21,20 @@
     <string name="icons_on">The agent can see your icons and play next to them.</string>
     <string name="icons_off">Turn on the accessibility service to let the agent play next to your icons.</string>
     <string name="open_accessibility">Open accessibility settings</string>
+    <string name="speak">Speak</string>
+    <string name="listening">Listening…</string>
+    <string name="heard_nothing">I didn\'t hear anything.</string>
+    <string name="mic_permission_needed">Open the agent screen and allow the microphone first.</string>
+    <string name="no_speech_service">This phone has no speech recognition service.</string>
+    <string name="no_icons_seen">I can\'t see any icons yet. Turn on the accessibility service.</string>
+    <string name="playing_with">Playing with %1$s.</string>
+    <string name="accessibility_needed">Turn on the accessibility service first.</string>
+    <string name="icon_not_found">I can\'t see an icon called %1$s.</string>
+    <string name="no_free_spot">There is no free place to put the icon.</string>
+    <string name="dragging">Taking %1$s…</string>
+    <string name="dragged">I moved %1$s. Say \"devolve\" to put it back.</string>
+    <string name="drag_failed">The move didn\'t work.</string>
+    <string name="nothing_to_return">I have no icon to put back.</string>
+    <string name="returning">Putting it back…</string>
+    <string name="returned">It\'s back in place.</string>
 </resources>

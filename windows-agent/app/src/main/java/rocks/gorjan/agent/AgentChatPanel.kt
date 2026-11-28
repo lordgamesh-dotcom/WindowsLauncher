@@ -16,7 +16,8 @@ import android.widget.TextView
  */
 class AgentChatPanel(
     context: Context,
-    private val onAsk: (String) -> Unit
+    private val onAsk: (String) -> Unit,
+    private val onListen: () -> Unit = {}
 ) : LinearLayout(context) {
 
     private val reply = TextView(context).apply {
@@ -43,6 +44,10 @@ class AgentChatPanel(
         text = context.getString(R.string.send)
         setOnClickListener { send() }
     }
+    private val listen = Button(context).apply {
+        text = context.getString(R.string.speak)
+        setOnClickListener { onListen() }
+    }
 
     init {
         orientation = VERTICAL
@@ -52,6 +57,7 @@ class AgentChatPanel(
         addView(scroll, LayoutParams(dp(260), dp(160)))
         addView(input, LayoutParams(dp(260), LayoutParams.WRAP_CONTENT))
         addView(send, LayoutParams(dp(260), LayoutParams.WRAP_CONTENT))
+        addView(listen, LayoutParams(dp(260), LayoutParams.WRAP_CONTENT))
         gravity = Gravity.START
         visibility = View.GONE
     }

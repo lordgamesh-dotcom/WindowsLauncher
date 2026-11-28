@@ -21,4 +21,20 @@
     <string name="icons_on">O agente vê seus ícones e pode brincar perto deles.</string>
     <string name="icons_off">Ative o serviço de acessibilidade para o agente brincar perto dos seus ícones.</string>
     <string name="open_accessibility">Abrir configurações de acessibilidade</string>
+    <string name="speak">Falar</string>
+    <string name="listening">Ouvindo…</string>
+    <string name="heard_nothing">Não ouvi nada.</string>
+    <string name="mic_permission_needed">Abra a tela do agente e permita o microfone primeiro.</string>
+    <string name="no_speech_service">Este celular não tem serviço de reconhecimento de voz.</string>
+    <string name="no_icons_seen">Ainda não vejo ícones. Ative o serviço de acessibilidade.</string>
+    <string name="playing_with">Brincando com %1$s.</string>
+    <string name="accessibility_needed">Ative o serviço de acessibilidade primeiro.</string>
+    <string name="icon_not_found">Não vejo um ícone chamado %1$s.</string>
+    <string name="no_free_spot">Não há lugar livre para colocar o ícone.</string>
+    <string name="dragging">Pegando %1$s…</string>
+    <string name="dragged">Movi %1$s. Diga \"devolve\" para colocar de volta.</string>
+    <string name="drag_failed">O movimento não funcionou.</string>
+    <string name="nothing_to_return">Não tenho nenhum ícone para devolver.</string>
+    <string name="returning">Devolvendo…</string>
+    <string name="returned">Ele voltou para o lugar.</string>
 </resources>

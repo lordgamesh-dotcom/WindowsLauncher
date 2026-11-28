@@ -1,10 +1,17 @@
 package rocks.gorjan.agent
 
 import android.app.Notification
+import android.content.pm.PackageManager
+import android.graphics.Point
+import android.speech.RecognitionListener
+import android.speech.RecognitionService
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.Bundle
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -39,6 +46,8 @@ class AgentOverlayService : Service() {
     private var windowParams: WindowManager.LayoutParams? = null
 
     private val handler = Handler(Looper.getMainLooper())
+    private var recognizer: SpeechRecognizer? = null
+    private var lastDrag: Pair<Rect, Point>? = null
     private var playingIcon: Rect? = null
     private var playAngle = 0.0
     private var playStartedAt = 0L
@@ -80,6 +89,8 @@ class AgentOverlayService : Service() {
         playingIcon = null
         agentView?.savePosition()
         agentView?.destroy()
+        recognizer?.destroy()
+        recognizer = null
         chat?.let { windowManager?.removeView(it) }
         root?.let { windowManager?.removeView(it) }
         root = null
@@ -140,7 +151,7 @@ class AgentOverlayService : Service() {
         val view = agentView ?: return
         val cx = params.x + view.width / 2f
         val cy = params.y + view.height / 2f
-        val nearest = AgentAccessibilityService.icons
+        val nearest = AgentAccessibilityService.icons.map { it.rect }
             .minByOrNull { distance(it.exactCenterX(), it.exactCenterY(), cx, cy) } ?: return
         if (distance(nearest.exactCenterX(), nearest.exactCenterY(), cx, cy) <= NEAR_ICON_PX) {
             startPlay(nearest)
@@ -211,7 +222,7 @@ class AgentOverlayService : Service() {
         val location = IntArray(2)
         view.getLocationOnScreen(location)
 
-        val panel = AgentChatPanel(this) { question -> ask(question) }
+        val panel = AgentChatPanel(this, { question -> handleCommand(question) }, { startListening() })
         chat = panel
         chatParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -233,6 +244,141 @@ class AgentOverlayService : Service() {
         windowManager?.removeView(panel)
         chat = null
         chatParams = null
+    }
+
+    /** Starts listening for one spoken command. The result comes back through [handleCommand]. */
+    private fun startListening() {
+        val panel = chat ?: return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            panel.showReply(getString(R.string.mic_permission_needed))
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            panel.showReply(getString(R.string.no_speech_service))
+            return
+        }
+        recognizer?.destroy()
+        val engine = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer = engine
+        engine.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(results: Bundle?) {
+                val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (heard.isNullOrBlank()) panel.showReply(getString(R.string.heard_nothing)) else handleCommand(heard)
+            }
+            override fun onError(error: Int) = panel.showReply(getString(R.string.heard_nothing))
+            override fun onReadyForSpeech(params: Bundle?) = panel.showReply(getString(R.string.listening))
+            override fun onBeginningOfSpeech() = Unit
+            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onBufferReceived(buffer: ByteArray?) = Unit
+            override fun onEndOfSpeech() = Unit
+            override fun onPartialResults(partialResults: Bundle?) = Unit
+            override fun onEvent(eventType: Int, params: Bundle?) = Unit
+        })
+        engine.startListening(
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+        )
+    }
+
+    /**
+     * Understands the few things the agent does on its own, and sends anything else to the AI.
+     * "brinca" plays beside the nearest icon, "para" stops, "pega o <nome>" drags that icon
+     * out of its place, "devolve" puts it back, "volta" goes back to the corner.
+     */
+    private fun handleCommand(text: String) {
+        val said = text.lowercase().trim()
+        val panel = chat ?: return
+        panel.showReply("“$text”")
+        when {
+            said.contains("devolv") -> returnIcon()
+            said.startsWith("pega") || said.startsWith("pegue") || said.startsWith("arrasta") ->
+                dragIconNamed(said.substringAfter(" ").replace(Regex("\\b(o|a|do|da|icone|ícone|app)\\b"), "").trim())
+            said.contains("brinca") -> playNearest()
+            said.startsWith("para") || said.contains("pare") -> stopPlay()
+            said.startsWith("volta") || said.contains("vem pra") -> goToCorner()
+            else -> ask(text)
+        }
+    }
+
+    private fun playNearest() {
+        val view = agentView ?: return
+        val params = windowParams ?: return
+        val cx = params.x + view.width / 2f
+        val cy = params.y + view.height / 2f
+        val nearest = AgentAccessibilityService.icons
+            .minByOrNull { distance(it.rect.exactCenterX(), it.rect.exactCenterY(), cx, cy) }
+        if (nearest == null) {
+            chat?.showReply(getString(R.string.no_icons_seen))
+        } else {
+            chat?.showReply(getString(R.string.playing_with, nearest.label))
+            startPlay(nearest.rect)
+        }
+    }
+
+    private fun goToCorner() {
+        stopPlay()
+        moveWindow(40, 120)
+    }
+
+    /** Drags the icon whose name matches out of its place, to a free spot, and remembers it. */
+    private fun dragIconNamed(name: String) {
+        val service = AgentAccessibilityService.instance
+        val panel = chat ?: return
+        if (service == null) {
+            panel.showReply(getString(R.string.accessibility_needed))
+            return
+        }
+        val icon = AgentAccessibilityService.icons.firstOrNull { it.label.lowercase().contains(name) }
+        if (icon == null || name.isBlank()) {
+            panel.showReply(getString(R.string.icon_not_found, name))
+            return
+        }
+        stopPlay()
+        val target = freeSpot(icon.rect) ?: run {
+            panel.showReply(getString(R.string.no_free_spot))
+            return
+        }
+        val origin = Rect(icon.rect)
+        panel.showReply(getString(R.string.dragging, icon.label))
+        service.dragIcon(icon.rect, target) { ok ->
+            if (ok) {
+                lastDrag = origin to target
+                panel.showReply(getString(R.string.dragged, icon.label))
+            } else {
+                panel.showReply(getString(R.string.drag_failed))
+            }
+        }
+    }
+
+    private fun returnIcon() {
+        val service = AgentAccessibilityService.instance ?: return
+        val (origin, placedAt) = lastDrag ?: run {
+            chat?.showReply(getString(R.string.nothing_to_return))
+            return
+        }
+        val placed = Rect(placedAt.x - 40, placedAt.y - 40, placedAt.x + 40, placedAt.y + 40)
+        chat?.showReply(getString(R.string.returning))
+        service.dragIcon(placed, Point(origin.centerX(), origin.centerY())) { ok ->
+            chat?.showReply(if (ok) getString(R.string.returned) else getString(R.string.drag_failed))
+            if (ok) lastDrag = null
+        }
+    }
+
+    /** A point on screen away from every icon and away from the agent, for the icon to be dropped on. */
+    private fun freeSpot(avoid: Rect): Point? {
+        val metrics = resources.displayMetrics
+        val icons = AgentAccessibilityService.icons.map { it.rect }
+        for (y in 220 until metrics.heightPixels - 260 step 140) {
+            for (x in 120 until metrics.widthPixels - 120 step 140) {
+                val p = Point(x, y)
+                val clear = icons.none { Rect(it).apply { inset(-90, -90) }.contains(p.x, p.y) } &&
+                    !Rect(avoid).apply { inset(-90, -90) }.contains(p.x, p.y)
+                if (clear) return p
+            }
+        }
+        return null
     }
 
     private fun ask(question: String) {
