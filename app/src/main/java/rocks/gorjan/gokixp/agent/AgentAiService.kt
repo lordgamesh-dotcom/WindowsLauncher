@@ -37,9 +37,12 @@ enum class AiProvider(
  * Everything the "Send queries to AI" half of the Desktop Agent settings remembers.
  *
  * Kept next to the service rather than in MainActivity so the agent code can read its own
- * settings, but written into the launcher's usual preferences file so it backs up with the rest.
+ * settings. The API keys are the exception: they go into [AiKeyVault], encrypted and kept out of
+ * backups, and everything else is written into the launcher's usual preferences file.
  */
 object AgentAiSettings {
+
+    private const val TAG = "AgentAiSettings"
 
     const val KEY_PROVIDER = "agent_ai_provider"
     const val KEY_ENABLED = "agent_ai_enabled"
@@ -55,11 +58,31 @@ object AgentAiSettings {
         prefs(context).edit().putString(KEY_PROVIDER, provider.id).apply()
     }
 
-    fun apiKey(context: Context, provider: AiProvider): String =
-        prefs(context).getString(provider.keyPref, "")?.trim() ?: ""
+    /**
+     * Reads the key from the encrypted vault. A key left in plain text by an earlier version is
+     * moved into the vault and removed from the old file; if the vault cannot store it, the old
+     * copy is kept and used, so the user is not cut off.
+     */
+    fun apiKey(context: Context, provider: AiProvider): String {
+        val vaulted = AiKeyVault.get(context, provider.keyPref)
+        val legacy = prefs(context).getString(provider.keyPref, "")?.trim() ?: ""
+        if (legacy.isEmpty()) return vaulted
 
+        val stored = vaulted.isNotEmpty() || AiKeyVault.put(context, provider.keyPref, legacy)
+        if (stored) {
+            prefs(context).edit().remove(provider.keyPref).apply()
+        }
+        return vaulted.ifEmpty { legacy }
+    }
+
+    /** Saves the key encrypted. Nothing is saved, and the old plain-text copy is kept, if encryption fails. */
     fun setApiKey(context: Context, provider: AiProvider, key: String) {
-        prefs(context).edit().putString(provider.keyPref, key.trim()).apply()
+        val saved = AiKeyVault.put(context, provider.keyPref, key.trim())
+        if (saved) {
+            prefs(context).edit().remove(provider.keyPref).apply()
+        } else {
+            Log.w(TAG, "Key for ${provider.id} was not saved: the Keystore is unavailable")
+        }
     }
 
     /** Whether the currently selected provider has a key to send anything with. */

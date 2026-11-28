@@ -29,12 +29,18 @@ object PrefsBackup {
      */
     private const val TYPES_KEY = "__types__"
 
+    /**
+     * AI API keys. They are never exported: older versions stored them here in plain text, and
+     * they must not leave the phone in a backup file or in Google Drive.
+     */
+    private const val SECRET_KEY_PREFIX = "agent_ai_key_"
+
     fun toJson(prefs: SharedPreferences): String {
         val values = mutableMapOf<String, Any?>()
         val types = mutableMapOf<String, String>()
 
         prefs.all.forEach { (key, value) ->
-            if (key == TYPES_KEY) return@forEach
+            if (key == TYPES_KEY || key.startsWith(SECRET_KEY_PREFIX)) return@forEach
             val type = when (value) {
                 is Boolean -> "Boolean"
                 is Int -> "Int"

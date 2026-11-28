@@ -8,4 +8,6 @@
     -->
     <exclude domain="sharedpref" path="briefcase.xml" />
     <exclude domain="file" path="briefcase/" />
+    <!-- AI API keys, encrypted with a Keystore key that does not leave this phone. -->
+    <exclude domain="sharedpref" path="agent_ai_keys.xml" />
 </full-backup-content>
