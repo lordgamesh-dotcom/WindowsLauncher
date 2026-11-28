@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Windows Agent</string>
+    <string name="agent_running">Your desktop agent is floating over other apps.</string>
+    <string name="agent_hint">Tap the agent to hear it. Hold it to see this hint.</string>
+    <string name="overlay_permission_missing">Allow Windows Agent to display over other apps first.</string>
+    <string name="overlay_permission_text">The agent floats over your other apps, so it needs permission to display over them.</string>
+    <string name="grant_overlay">Allow display over other apps</string>
+    <string name="start_agent">Start agent</string>
+    <string name="stop_agent">Stop agent</string>
+    <string name="section_character">Character</string>
+    <string name="section_ai">AI service</string>
+    <string name="api_key_hint">Paste your API key</string>
+    <string name="save_key">Save key</string>
+    <string name="key_saved">Key saved</string>
+    <string name="send_to_ai">Send questions to the AI</string>
+</resources>

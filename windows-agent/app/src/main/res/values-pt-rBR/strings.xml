@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Windows Agent</string>
+    <string name="agent_running">Seu agente de desktop está flutuando sobre outros apps.</string>
+    <string name="agent_hint">Toque no agente para ouvi-lo. Segure para ver esta dica.</string>
+    <string name="overlay_permission_missing">Permita que o Windows Agent exiba sobre outros apps primeiro.</string>
+    <string name="overlay_permission_text">O agente flutua sobre os seus outros apps, então precisa de permissão para exibir sobre eles.</string>
+    <string name="grant_overlay">Permitir exibir sobre outros apps</string>
+    <string name="start_agent">Iniciar agente</string>
+    <string name="stop_agent">Parar agente</string>
+    <string name="section_character">Personagem</string>
+    <string name="section_ai">Serviço de IA</string>
+    <string name="api_key_hint">Cole sua chave de API</string>
+    <string name="save_key">Salvar chave</string>
+    <string name="key_saved">Chave salva</string>
+    <string name="send_to_ai">Enviar perguntas para a IA</string>
+</resources>
