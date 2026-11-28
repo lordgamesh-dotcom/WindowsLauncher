@@ -60,3 +60,4 @@ Then go to Settings → Accessibility / Notification access and you should be ab
 2) I claim **NO** copyright over any of the assets used in this project. Most of them belong to Microsoft, and there is no goal to do anything illegal with them. This is just a nostalgia project for all us old Windows fans.
 
 
+3) **Phone and messaging apps:** this launcher does not handle calls or SMS. It has no incoming-call screen, no in-call service and no SMS receiver. Do **not** set it as the phone app or the messaging app in Android's default apps settings. If it holds either role, the launcher shows a full-screen warning until the role is handed back to another app (see `enforceDefaultAppRoles` in `MainActivity.kt`). Keep the device's own phone and messaging apps as the defaults.
