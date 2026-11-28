@@ -19,6 +19,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.WindowInsetsCompat
+import rocks.gorjan.winboard.Pt
 import rocks.gorjan.winboard.R
 import rocks.gorjan.winboard.MetroChoiceRow
 import rocks.gorjan.winboard.MetroMarker
@@ -94,12 +95,12 @@ class KeyboardSettingsActivity : Activity() {
                 // a launcher's settings and had a launcher's name above it somewhere; it is
                 // the whole application now, and the whole application is called WinBoard.
                 setTitle(
-                    when (pageId) {
+                    Pt.tr(when (pageId) {
                         PAGE_THEME -> "theme"
                         PAGE_ACCENT -> "accent color"
                         PAGE_LANGUAGES -> "languages"
                         else -> "winboard"
-                    }
+                    })
                 )
                 onBack = { finish() }
             },
@@ -207,11 +208,11 @@ class KeyboardSettingsActivity : Activity() {
 
     /** What is chosen on each sub-page, said on the main page's link to it. */
     private fun refreshLinks() {
-        themeValue?.text = KeyboardAppearance.theme(themeManager).title
+        themeValue?.text = Pt.tr(KeyboardAppearance.theme(themeManager).title)
         val accent = themeManager.getAccent()
-        accentValue?.text = KeyboardSettings.ACCENTS.firstOrNull { it.second == accent }?.first ?: ""
+        accentValue?.text = Pt.tr(KeyboardSettings.ACCENTS.firstOrNull { it.second == accent }?.first ?: "")
         val on = Layouts.ALL_LANGUAGES.filter { KeyboardLanguages.isEnabled(themeManager, it) }
-        languagesValue?.text = on.joinToString(", ") { it.name }
+        languagesValue?.text = on.joinToString(", ") { Pt.tr(it.name) }
     }
 
     /**
@@ -486,7 +487,7 @@ class KeyboardSettingsActivity : Activity() {
         val chosen = KeyboardAppearance.theme(themeManager)
         val rows = mutableListOf<Pair<KeyboardTheme, MetroChoiceRow>>()
         for (theme in KeyboardTheme.entries) {
-            val row = MetroChoiceRow(this, palette, theme.title, round = true)
+            val row = MetroChoiceRow(this, palette, Pt.tr(theme.title), round = true)
             row.set(theme == chosen)
             val pick = {
                 themeManager.setThemeId(theme.id)
@@ -1111,7 +1112,7 @@ class KeyboardSettingsActivity : Activity() {
 
     /** A section heading: small, capitalised by the eye rather than by the text, in the accent. */
     private fun section(text: String) = TextView(this).apply {
-        this.text = text
+        this.text = Pt.tr(text)
         textSize = SECTION_SP
         typeface = ResourcesCompat.getFont(this@KeyboardSettingsActivity, R.font.segoeui_semibold)
         setTextColor(palette.accent)
@@ -1120,14 +1121,14 @@ class KeyboardSettingsActivity : Activity() {
     }
 
     private fun label(text: String) = TextView(this).apply {
-        this.text = text
+        this.text = Pt.tr(text)
         textSize = LABEL_SP
         typeface = ResourcesCompat.getFont(this@KeyboardSettingsActivity, R.font.segoeui_regular)
         setTextColor(palette.foreground)
     }
 
     private fun detail(text: String) = TextView(this).apply {
-        this.text = text
+        this.text = Pt.tr(text)
         textSize = DETAIL_SP
         typeface = ResourcesCompat.getFont(this@KeyboardSettingsActivity, R.font.segoeui_regular)
         setTextColor(palette.foregroundSubtle)
