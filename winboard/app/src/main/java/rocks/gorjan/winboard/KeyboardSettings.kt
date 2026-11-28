@@ -305,7 +305,7 @@ class KeyboardSettings(context: Context) {
          *
          * Every key in this file is something somebody chose, which is why it is the one
          * file Android's backup is allowed to carry to a new phone - see
-         * `res/xml/data_extraction_rules.xml`.
+         * `res/xml/wb_data_extraction_rules.xml`.
          */
         const val PREFS_FILE = "winboard"
 

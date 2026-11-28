@@ -21,7 +21,7 @@ class AgentView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : ImageView(context, attrs, defStyleAttr) {
+) : androidx.appcompat.widget.AppCompatImageView(context, attrs, defStyleAttr) {
 
     private val handler = Handler(Looper.getMainLooper())
     private var currentAgent: Agent = Agent.DEFAULT

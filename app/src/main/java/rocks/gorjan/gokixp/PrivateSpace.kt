@@ -112,6 +112,7 @@ object PrivateSpace {
         }
     }
 
+    @android.annotation.SuppressLint("NewApi") // guarded by the SDK check on the first line
     fun openSettings(activity: Activity) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         try {

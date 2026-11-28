@@ -33,6 +33,25 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    /*
+     * Two editions of one app, same package, so one can replace the other on the phone:
+     *   launcher - the launcher alone.
+     *   combined - the launcher with the WinBoard keyboard built in.
+     */
+    flavorDimensions += "edition"
+    productFlavors {
+        create("launcher") {
+            dimension = "edition"
+        }
+        create("combined") {
+            dimension = "edition"
+            // Vosk's native library ships for every ABI; keep the two every phone uses.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
+        }
+    }
     testOptions {
         unitTests {
             // The Briefcase's wire code logs; a unit test should not have to care.
@@ -42,6 +61,8 @@ android {
 }
 
 dependencies {
+
+    add("combinedImplementation", project(":winboard-lib"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

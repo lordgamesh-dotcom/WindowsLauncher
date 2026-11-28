@@ -192,7 +192,7 @@ internal object ClipboardStore {
      * The settings are carried to a new phone by Android's backup and should be; the last
      * two hours of somebody's clipboard is not something to carry anywhere. The two are in
      * separate files for exactly that reason - see [KeyboardSettings.LOCAL_PREFS_FILE] and
-     * `res/xml/data_extraction_rules.xml`.
+     * `res/xml/wb_data_extraction_rules.xml`.
      */
     private fun prefs(context: Context) =
         context.getSharedPreferences(KeyboardSettings.LOCAL_PREFS_FILE, Context.MODE_PRIVATE)

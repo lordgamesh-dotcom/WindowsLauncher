@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * keyboard whose reason to exist is that typing stays on the phone it would be a flat
  * contradiction. The backup rules do name what may leave, and they name the settings file
  * alone; this is belt and braces on top of that, because `noBackupFilesDir` needs no rule
- * and cannot be undone by someone later widening `backup_rules.xml` without noticing.
+ * and cannot be undone by someone later widening `wb_backup_rules.xml` without noticing.
  *
  * A flat file rather than SQLite. The contents are a few thousand short strings with counters;
  * a database brings a schema to migrate, a helper to open and a cursor to close for something

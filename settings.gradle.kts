@@ -22,4 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Windows Launcher"
 include(":app")
+include(":winboard-lib")
  
