@@ -45,6 +45,9 @@ Want a Windows keyboard to go along? Grab another one of my projects with a keyb
 |---|---|---|
 | ![Windows XP Start menu](docs/screenshots/xp-start-menu.png) | ![Windows 98 desktop](docs/screenshots/win98-desktop.png) | ![Theme picker](docs/screenshots/theme-picker.png) |
 
+## WinBoard keyboard (included)
+The Windows Phone 8.1 keyboard that goes with this launcher is in [`winboard/`](winboard/) (GPL-3.0, from [jovanovski/WinBoard](https://github.com/jovanovski/WinBoard)). The release APK is attached to [winboard-v1.0.2](https://github.com/lordgamesh-dotcom/WindowsLauncher/releases/tag/winboard-v1.0.2). After installing, turn it on in the keyboard settings and choose it as the input method.
+
 ## Special Permissions
 In order for the launcher to do some of it's things like turn off your screen on shutdown, or access notifications for the notification dots, it need special permissions which Android restricts by default, especially for side-loaded apps. In order to enable them, follow these steps:
 
