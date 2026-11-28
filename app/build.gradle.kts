@@ -2,6 +2,19 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+
+/*
+ * Release signing. The keystore and its passwords live outside the repository, in
+ * ~/keys/windowslauncher-release.credentials.txt (keystore, alias, storepass, keypass). If that
+ * file is missing, release builds stay unsigned rather than failing.
+ */
+val releaseCreds: Map<String, String>? =
+    file(System.getProperty("user.home") + "/keys/windowslauncher-release.credentials.txt")
+        .takeIf { it.exists() }
+        ?.readLines()
+        ?.filter { it.contains(":") }
+        ?.associate { it.substringBefore(":").trim() to it.substringAfter(":").trim() }
+
 android {
     namespace = "rocks.gorjan.gokixp"
     compileSdk = 36
@@ -16,9 +29,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            releaseCreds?.let {
+                storeFile = file(it.getValue("keystore"))
+                storePassword = it.getValue("storepass")
+                keyAlias = it.getValue("alias")
+                keyPassword = it.getValue("keypass")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (releaseCreds != null) signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
