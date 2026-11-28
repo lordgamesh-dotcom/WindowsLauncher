@@ -5,11 +5,11 @@ plugins {
 
 /*
  * Release signing. The keystore and its passwords live outside the repository, in
- * ~/keys/windowslauncher-release.credentials.txt (keystore, alias, storepass, keypass). If that
+ * ~/.wl-keys/windowslauncher-release.credentials.txt (keystore, alias, storepass, keypass). If that
  * file is missing, release builds stay unsigned rather than failing.
  */
 val releaseCreds: Map<String, String>? =
-    file(System.getProperty("user.home") + "/keys/windowslauncher-release.credentials.txt")
+    file(System.getProperty("user.home") + "/.wl-keys/windowslauncher-release.credentials.txt")
         .takeIf { it.exists() }
         ?.readLines()
         ?.filter { it.contains(":") }
