@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.content.Context
 import android.os.SystemClock
 import android.text.TextUtils
@@ -195,11 +196,11 @@ internal class ClipboardPopup(
     private fun ageOf(at: Long): String {
         val minutes = ((System.currentTimeMillis() - at) / 60_000L).toInt()
         return when {
-            minutes < 1 -> "just now"
-            minutes == 1 -> "1 min ago"
+            minutes < 1 -> Pt.tr("just now")
+            minutes == 1 -> Pt.tr("1 min ago")
             minutes < 60 -> "$minutes min ago"
-            minutes < 120 -> "1 hour ago"
-            else -> "2 hours ago"
+            minutes < 120 -> Pt.tr("1 hour ago")
+            else -> Pt.tr("2 hours ago")
         }
     }
 

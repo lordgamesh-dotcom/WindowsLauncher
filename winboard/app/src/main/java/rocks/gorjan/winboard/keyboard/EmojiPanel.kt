@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
@@ -1269,22 +1270,22 @@ internal class EmojiPanel(context: Context, private var palette: KeyboardPalette
 
         const val ICONS = "icons"
 
-        const val SEARCH_PLACEHOLDER = "Search emoji"
-        const val GIF_PLACEHOLDER = "Search GIFs"
-        const val RECENT_LABEL = "Recent"
-        const val NO_MATCHES_MESSAGE = "No emoji found"
-        const val NO_EMOJI_MESSAGE = "No emoji available"
+        val SEARCH_PLACEHOLDER = Pt.tr("Search emoji")
+        val GIF_PLACEHOLDER = Pt.tr("Search GIFs")
+        val RECENT_LABEL = Pt.tr("Recent")
+        val NO_MATCHES_MESSAGE = Pt.tr("No emoji found")
+        val NO_EMOJI_MESSAGE = Pt.tr("No emoji available")
 
         /** What the key says in each of the two modes. It names where it goes, not where you are. */
         const val GIF_LABEL = "gif"
         const val EMOJI_LABEL = "emoji"
 
-        const val SEARCHING_MESSAGE = "Searching\u2026"
-        const val NO_GIFS_MESSAGE = "No GIFs found"
-        const val NO_GIF_SERVICE_MESSAGE = "GIFs are not answering"
+        val SEARCHING_MESSAGE = Pt.tr("Searching\u2026")
+        val NO_GIFS_MESSAGE = Pt.tr("No GIFs found")
+        val NO_GIF_SERVICE_MESSAGE = Pt.tr("GIFs are not answering")
 
         /** See [KeyboardSettingsActivity], which is where a key is pasted in. */
-        const val NO_GIF_KEY_MESSAGE = "Add a GIPHY key in keyboard settings"
+        val NO_GIF_KEY_MESSAGE = Pt.tr("Add a GIPHY key in keyboard settings")
 
         /**
          * How long the typing has to settle before the GIFs are asked. See [findGifs].

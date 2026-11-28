@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.content.Context
 import org.json.JSONObject
 import org.vosk.Model
@@ -48,11 +49,11 @@ internal class VoskVoiceInput(
         stopInternal()
 
         if (!models.supports(language)) {
-            listener.onStopped("offline dictation has no model for this language")
+            listener.onStopped(Pt.tr("offline dictation has no model for this language"))
             return
         }
         if (!models.isDownloaded(language)) {
-            listener.onStopped("the speech model has not been downloaded yet")
+            listener.onStopped(Pt.tr("the speech model has not been downloaded yet"))
             return
         }
 
@@ -62,7 +63,7 @@ internal class VoskVoiceInput(
             // Throwable rather than Exception: a missing or mismatched native library comes
             // through as an UnsatisfiedLinkError, which is an Error, and taking the keyboard
             // down over a failed model load would be far worse than not dictating.
-            listener.onStopped("the speech model could not be loaded")
+            listener.onStopped(Pt.tr("the speech model could not be loaded"))
             return
         }
 
@@ -88,7 +89,7 @@ internal class VoskVoiceInput(
 
                 override fun onError(exception: Exception?) {
                     isListening = false
-                    this@VoskVoiceInput.listener?.onStopped("dictation stopped")
+                    this@VoskVoiceInput.listener?.onStopped(Pt.tr("dictation stopped"))
                 }
 
                 /**
@@ -105,7 +106,7 @@ internal class VoskVoiceInput(
             isListening = true
         } catch (e: Throwable) {
             isListening = false
-            listener.onStopped("the microphone could not be opened")
+            listener.onStopped(Pt.tr("the microphone could not be opened"))
         }
     }
 

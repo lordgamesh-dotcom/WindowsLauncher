@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -104,9 +105,9 @@ internal class PlatformVoiceInput(private val context: Context) : VoiceInput {
         if (!isAvailable) {
             listener.onStopped(
                 if (SpeechRecognizer.isRecognitionAvailable(context)) {
-                    "no speech recogniser is selected on this phone"
+                    Pt.tr("no speech recogniser is selected on this phone")
                 } else {
-                    "no speech recogniser on this phone"
+                    Pt.tr("no speech recogniser on this phone")
                 }
             )
             return
@@ -119,7 +120,7 @@ internal class PlatformVoiceInput(private val context: Context) : VoiceInput {
                 SpeechRecognizer.createSpeechRecognizer(context)
             }
         } catch (e: Exception) {
-            listener.onStopped("speech recognition is unavailable")
+            listener.onStopped(Pt.tr("speech recognition is unavailable"))
             return
         }
 
@@ -163,7 +164,7 @@ internal class PlatformVoiceInput(private val context: Context) : VoiceInput {
             isListening = true
         } catch (e: Exception) {
             isListening = false
-            listener.onStopped("speech recognition could not start")
+            listener.onStopped(Pt.tr("speech recognition could not start"))
         }
     }
 
@@ -209,14 +210,14 @@ internal class PlatformVoiceInput(private val context: Context) : VoiceInput {
     private fun describe(error: Int): String? = when (error) {
         SpeechRecognizer.ERROR_NO_MATCH,
         SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "the microphone is not allowed"
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> Pt.tr("the microphone is not allowed")
         // What the system returns when nothing is selected to do the recognising.
-        SpeechRecognizer.ERROR_CLIENT -> "no speech recogniser is selected on this phone"
+        SpeechRecognizer.ERROR_CLIENT -> Pt.tr("no speech recogniser is selected on this phone")
         SpeechRecognizer.ERROR_NETWORK,
-        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "no connection for speech recognition"
+        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> Pt.tr("no connection for speech recognition")
         SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
-        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> "that language cannot be dictated"
-        else -> "speech recognition stopped"
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> Pt.tr("that language cannot be dictated")
+        else -> Pt.tr("speech recognition stopped")
     }
 
     private companion object {

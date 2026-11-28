@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -72,7 +73,7 @@ internal class VoskModels(private val context: Context) {
     ) {
         val model = MODELS[language]
         if (model == null) {
-            onDone(null, "there is no offline model for this language")
+            onDone(null, Pt.tr("there is no offline model for this language"))
             return
         }
         if (isDownloaded(language)) {
@@ -80,7 +81,7 @@ internal class VoskModels(private val context: Context) {
             return
         }
         if (!working.compareAndSet(false, true)) {
-            onDone(null, "already downloading")
+            onDone(null, Pt.tr("already downloading"))
             return
         }
 
@@ -92,7 +93,7 @@ internal class VoskModels(private val context: Context) {
                     main.post { onProgress(percent) }
                 }
             } catch (e: Exception) {
-                failure = "the speech model could not be downloaded"
+                failure = Pt.tr("the speech model could not be downloaded")
                 // A half-unpacked model is worse than none: it would look downloaded on the
                 // next attempt and fail when Vosk tried to open it.
                 directory(language).deleteRecursively()

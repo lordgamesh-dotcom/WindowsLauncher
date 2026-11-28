@@ -1,5 +1,6 @@
 package rocks.gorjan.winboard.keyboard
 
+import rocks.gorjan.winboard.Pt
 import android.Manifest
 import android.app.Application
 import android.content.ClipDescription
@@ -775,9 +776,9 @@ class WinBoardService : InputMethodService(), KeyView.Listener {
             else -> EnterMark.NONE
         }
         val label = if (!job.acts || mark != EnterMark.NONE) null else when (job.standard) {
-            EditorInfo.IME_ACTION_SEND -> "send"
-            EditorInfo.IME_ACTION_NEXT -> "next"
-            EditorInfo.IME_ACTION_DONE -> "done"
+            EditorInfo.IME_ACTION_SEND -> Pt.tr("send")
+            EditorInfo.IME_ACTION_NEXT -> Pt.tr("next")
+            EditorInfo.IME_ACTION_DONE -> Pt.tr("done")
             else -> job.ownWord()
         }
         view.setEnterKey(label, mark)
@@ -1763,7 +1764,7 @@ class WinBoardService : InputMethodService(), KeyView.Listener {
         val dictionary = learned ?: return
 
         if (composer.isComposing && index == 0) {
-            say("that is what you typed")
+            say(Pt.tr("that is what you typed"))
             return
         }
 
@@ -2471,10 +2472,10 @@ class WinBoardService : InputMethodService(), KeyView.Listener {
      */
     private fun fetchModelThenListen(code: String, listener: VoiceInput.Listener) {
         if (voskModels.isBusy) {
-            host?.bar?.setMessage("still downloading the speech model")
+            host?.bar?.setMessage(Pt.tr("still downloading the speech model"))
             return
         }
-        host?.bar?.setMessage("downloading speech model...")
+        host?.bar?.setMessage(Pt.tr("downloading speech model..."))
         voskModels.fetch(
             language = code,
             onProgress = { percent -> host?.bar?.setMessage("downloading speech model $percent%") },
@@ -3011,7 +3012,7 @@ class WinBoardService : InputMethodService(), KeyView.Listener {
         private const val VOICE_SETTLE_MS = 1000L
 
         /** What the bar says when the clipboard mark is tapped and there is nothing on it. */
-        const val NOTHING_COPIED = "Nothing on the clipboard"
+        val NOTHING_COPIED = Pt.tr("Nothing on the clipboard")
 
         /** What a GIF is, for the field that is asked whether it takes one. See [sendGif]. */
         const val GIF_MIME = "image/gif"
