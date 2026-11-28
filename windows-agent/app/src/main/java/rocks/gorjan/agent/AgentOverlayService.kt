@@ -62,6 +62,11 @@ class AgentOverlayService : Service() {
 
         val view = AgentView(this).apply {
             setCurrentAgent(AgentSelection.current(this@AgentOverlayService))
+            // The agent's own default placement assumes a full-screen parent. Here the
+            // window is only as big as the agent, so start it in the window's corner and
+            // let a saved position (set by the user dragging it) take over.
+            x = 0f
+            y = 0f
             restorePosition()
             onAgentTapped = { _, _, _, _, _ -> toggleChat() }
             onAgentLongPress = { _, _, _ ->
