@@ -13,4 +13,7 @@
     <string name="save_key">Salvar chave</string>
     <string name="key_saved">Chave salva</string>
     <string name="send_to_ai">Enviar perguntas para a IA</string>
+    <string name="ask_hint">Pergunte algo</string>
+    <string name="send">Enviar</string>
+    <string name="thinking">Pensando…</string>
 </resources>

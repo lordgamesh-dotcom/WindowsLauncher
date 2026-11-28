@@ -2,6 +2,18 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+
+/*
+ * Release signing with the same key as the launcher. The keystore and its credentials live
+ * outside the repository, in ~/.wl-keys. Without that file, release builds stay unsigned.
+ */
+val releaseCreds: Map<String, String>? =
+    file(System.getProperty("user.home") + "/.wl-keys/windowslauncher-release.credentials.txt")
+        .takeIf { it.exists() }
+        ?.readLines()
+        ?.filter { it.contains(":") }
+        ?.associate { it.substringBefore(":").trim() to it.substringAfter(":").trim() }
+
 android {
     namespace = "rocks.gorjan.agent"
     compileSdk = 36
@@ -14,9 +26,21 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("release") {
+            releaseCreds?.let {
+                storeFile = file(it.getValue("keystore"))
+                storePassword = it.getValue("storepass")
+                keyAlias = it.getValue("alias")
+                keyPassword = it.getValue("keypass")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (releaseCreds != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

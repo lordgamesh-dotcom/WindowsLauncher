@@ -27,6 +27,8 @@ class AgentOverlayService : Service() {
     private var windowManager: WindowManager? = null
     private var root: FrameLayout? = null
     private var agentView: AgentView? = null
+    private var chat: AgentChatPanel? = null
+    private var chatParams: WindowManager.LayoutParams? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -46,9 +48,11 @@ class AgentOverlayService : Service() {
     override fun onDestroy() {
         agentView?.savePosition()
         agentView?.destroy()
+        chat?.let { windowManager?.removeView(it) }
         root?.let { windowManager?.removeView(it) }
         root = null
         agentView = null
+        chat = null
         super.onDestroy()
     }
 
@@ -59,7 +63,7 @@ class AgentOverlayService : Service() {
         val view = AgentView(this).apply {
             setCurrentAgent(AgentSelection.current(this@AgentOverlayService))
             restorePosition()
-            onAgentTapped = { agent, _, _, _, _ -> greet(agent) }
+            onAgentTapped = { _, _, _, _, _ -> toggleChat() }
             onAgentLongPress = { _, _, _ ->
                 Toast.makeText(this@AgentOverlayService, R.string.agent_hint, Toast.LENGTH_SHORT).show()
             }
@@ -68,7 +72,6 @@ class AgentOverlayService : Service() {
 
         val holder = FrameLayout(this).apply { addView(view) }
         root = holder
-
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -80,9 +83,60 @@ class AgentOverlayService : Service() {
         wm.addView(holder, params)
     }
 
-    private fun greet(agent: rocks.gorjan.agent.Agent) {
-        val text = agent.getGreetingMessage(this)
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    /**
+     * The chat is its own window, placed beside the agent each time it opens. It takes focus
+     * only while it is open, because the text box needs the keyboard; closing it gives focus
+     * back to whatever app the user was in.
+     */
+    private fun toggleChat() {
+        if (chat != null) {
+            closeChat()
+        } else {
+            openChat()
+        }
+    }
+
+    private fun openChat() {
+        val view = agentView ?: return
+        val wm = windowManager ?: return
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+
+        val panel = AgentChatPanel(this) { question -> ask(question) }
+        chat = panel
+        chatParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = location[0] + view.width
+            y = location[1]
+        }
+        panel.setOpen(true)
+        wm.addView(panel, chatParams)
+    }
+
+    private fun closeChat() {
+        val panel = chat ?: return
+        windowManager?.removeView(panel)
+        chat = null
+        chatParams = null
+    }
+
+    private fun ask(question: String) {
+        val panel = chat ?: return
+        val agent = agentView?.getCurrentAgent() ?: Agent.DEFAULT
+        panel.showReply(getString(R.string.thinking))
+        AgentAiService.ask(
+            this,
+            agent,
+            question,
+            onReply = { reply -> panel.showReply(reply) },
+            onError = { message -> panel.showReply(message) }
+        )
     }
 
     private fun startAsForeground() {

@@ -13,4 +13,7 @@
     <string name="save_key">Save key</string>
     <string name="key_saved">Key saved</string>
     <string name="send_to_ai">Send questions to the AI</string>
+    <string name="ask_hint">Ask something</string>
+    <string name="send">Send</string>
+    <string name="thinking">Thinking…</string>
 </resources>
